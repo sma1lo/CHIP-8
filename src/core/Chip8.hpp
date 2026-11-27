@@ -4,6 +4,7 @@
 #include <array>
 
 class Chip8 {
+
 public:
     uint16_t pc = 0x200;
     uint16_t I = 0;
