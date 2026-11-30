@@ -1,6 +1,7 @@
 #include "Chip8.hpp"
 #include <cstring>
 #include <fstream>
+#include <cstdlib>
 
 void Chip8::reset() {
     pc = 0x200;
@@ -55,14 +56,36 @@ void Chip8::cycle() {
         case 0x0000:
             if (opcode == 0x00E0) {
                 std::memset(display, 0, sizeof(display));
+            } else if (opcode == 0x00EE) {
+                sp--;
+                pc = stack[sp];
             }
             break;
+
         case 0x1000:
+            pc = nnn;
+            break;
+
+        case 0x2000:
+            stack[sp] = pc;
+            sp++;
             pc = nnn;
             break;
 
         case 0x3000:
             if (V[x] == nn) {
+                pc += 2;
+            }
+            break;
+
+        case 0x4000:
+            if (V[x] != nn) {
+                pc += 2;
+            }
+            break;
+
+        case 0x5000:
+            if (V[x] == V[y]) {
                 pc += 2;
             }
             break;
@@ -75,9 +98,63 @@ void Chip8::cycle() {
             V[x] += nn;
             break;
 
+        case 0x8000:
+            switch (n) {
+                case 0x0: V[x] = V[y]; break;
+                case 0x1: V[x] |= V[y]; break;
+                case 0x2: V[x] &= V[y]; break;
+                case 0x3: V[x] ^= V[y]; break;
+                case 0x4: {
+                    uint16_t sum = V[x] + V[y];
+                    V[0xF] = (sum > 255) ? 1 : 0;
+                    V[x] = sum & 0xFF;
+                    break;
+                }
+                case 0x5: {
+                    uint8_t flag = (V[x] >= V[y]) ? 1 : 0;
+                    V[x] -= V[y];
+                    V[0xF] = flag;
+                    break;
+                }
+                case 0x6: {
+                    uint8_t flag = V[x] & 0x1;
+                    V[x] >>= 1;
+                    V[0xF] = flag;
+                    break;
+                }
+                case 0x7: {
+                    uint8_t flag = (V[y] >= V[x]) ? 1 : 0;
+                    V[x] = V[y] - V[x];
+                    V[0xF] = flag;
+                    break;
+                }
+                case 0xE: {
+                    uint8_t flag = (V[x] & 0x80) >> 7;
+                    V[x] <<= 1;
+                    V[0xF] = flag;
+                    break;
+                }
+            }
+            break;
+
+        case 0x9000:
+            if (V[x] != V[y]) {
+                pc += 2;
+            }
+            break;
+
         case 0xA000:
             I = nnn;
             break;
+
+        case 0xB000:
+            pc = nnn + V[0];
+            break;
+
+        case 0xC000:
+            V[x] = (std::rand() % 256) & nn;
+            break;
+
         case 0xD000: {
             V[0xF] = 0;
 
@@ -98,6 +175,47 @@ void Chip8::cycle() {
             }
             break;
         }
+
+        case 0xE000:
+            if (nn == 0x9E) {
+                if (keypad[V[x]] != 0) pc += 2;
+            } else if (nn == 0xA1) {
+                if (keypad[V[x]] == 0) pc += 2;
+            }
+            break;
+
+        case 0xF000:
+            switch (nn) {
+                case 0x07: V[x] = delayTimer; break;
+                case 0x0A: {
+                    bool pressed = false;
+                    for (int i = 0; i < 16; ++i) {
+                        if (keypad[i] != 0) {
+                            V[x] = i;
+                            pressed = true;
+                            break;
+                        }
+                    }
+                    if (!pressed) pc -= 2;
+                    break;
+                }
+                case 0x15: delayTimer = V[x]; break;
+                case 0x18: soundTimer = V[x]; break;
+                case 0x1E: I += V[x]; break;
+                case 0x29: I = 0x050 + (V[x] * 5); break;
+                case 0x33:
+                    memory[I]     = V[x] / 100;
+                    memory[I + 1] = (V[x] / 10) % 10;
+                    memory[I + 2] = V[x] % 10;
+                    break;
+                case 0x55:
+                    for (int i = 0; i <= x; ++i) memory[I + i] = V[i];
+                    break;
+                case 0x65:
+                    for (int i = 0; i <= x; ++i) V[i] = memory[I + i];
+                    break;
+            }
+            break;
     }
 }
 
