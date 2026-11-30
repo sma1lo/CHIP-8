@@ -1,7 +1,22 @@
 #include "Platform.hpp"
 
+void audioCallback(void* userdata, uint8_t* stream, int len) {
+    static uint32_t sampleIndex = 0;
+    int16_t* buffer = reinterpret_cast<int16_t*>(stream);
+    int samples = len / 2;
+
+    const int sampleRate = 44100;
+    const int toneFreq = 440;
+    const int period = sampleRate / toneFreq;
+    const int16_t volume = 2000;
+
+    for (int i = 0; i < samples; ++i) {
+        buffer[i] = ((sampleIndex++ / (period / 2)) % 2) ? volume : -volume;
+    }
+}
+
 Platform::Platform(const char* title, int windowWidth, int windowHeight) {
-    SDL_Init(SDL_INIT_VIDEO);
+    SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
 
     window = SDL_CreateWindow(
             title,
@@ -13,9 +28,21 @@ Platform::Platform(const char* title, int windowWidth, int windowHeight) {
     );
 
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+
+    SDL_AudioSpec desired{};
+    desired.freq = 44100;
+    desired.format = AUDIO_S16SYS;
+    desired.channels = 1;
+    desired.samples = 512;
+    desired.callback = audioCallback;
+
+    audioDevice = SDL_OpenAudioDevice(nullptr, 0, &desired, nullptr, 0);
 }
 
 Platform::~Platform() {
+    if (audioDevice != 0) {
+        SDL_CloseAudioDevice(audioDevice);
+    }
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
@@ -76,4 +103,10 @@ void Platform::update(const uint8_t* display, int width, int height) {
     }
 
     SDL_RenderPresent(renderer);
+}
+
+void Platform::updateAudio(bool playSound) {
+    if (audioDevice != 0) {
+        SDL_PauseAudioDevice(audioDevice, playSound ? 0 : 1);
+    }
 }

@@ -4,7 +4,6 @@
 
 int main(int argc, char* argv[]) {
     Platform platform("CHIP-Box", 640, 320);
-
     Chip8 emu;
     emu.reset();
     emu.loadROM("../src/roms/Space Invaders [David Winter] (alt).ch8");
@@ -14,6 +13,7 @@ int main(int argc, char* argv[]) {
             emu.cycle();
         }
         emu.tickTimers();
+        platform.updateAudio(emu.soundTimer > 0);
 
         platform.update(emu.display, 64, 32);
         SDL_Delay(16);
