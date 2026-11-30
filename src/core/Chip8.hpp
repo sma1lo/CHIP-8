@@ -20,4 +20,5 @@ public:
     void reset();
     void cycle();
     void loadROM(const char *filename);
+    void tickTimers();
 };

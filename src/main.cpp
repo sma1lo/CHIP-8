@@ -1,20 +1,23 @@
-#include <iostream>
+#include <SDL.h>
 #include "core/Chip8.hpp"
+#include "platform/Platform.hpp"
 
-int main() {
+int main(int argc, char* argv[]) {
+    Platform platform("CHIP-Box", 640, 320);
+
     Chip8 emu;
     emu.reset();
-    emu.loadROM("../src/roms/IBM Logo.ch8");
+    emu.loadROM("../src/roms/Space Invaders [David Winter] (alt).ch8");
 
-    for (int i = 0; i < 25; ++i) {
-        emu.cycle();
-    }
-
-    for (int y = 0; y < 32; ++y) {
-        for (int x = 0; x < 64; ++x) {
-            std::cout << (emu.display[y * 64 + x] ? '#' : ' ');
+    while (platform.processInput(emu.keypad)) {
+        for (int i = 0; i < 10; ++i) {
+            emu.cycle();
         }
-        std::cout << '\n';
+        emu.tickTimers();
+
+        platform.update(emu.display, 64, 32);
+        SDL_Delay(16);
     }
+
     return 0;
 }

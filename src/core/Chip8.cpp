@@ -238,3 +238,14 @@ void Chip8::loadROM(char const *filename) {
         delete[] buffer;
     }
 }
+
+void Chip8::tickTimers() {
+    if (delayTimer > 0)
+    {
+        --delayTimer;
+    }
+    if (soundTimer > 0)
+    {
+        --soundTimer;
+    }
+}
