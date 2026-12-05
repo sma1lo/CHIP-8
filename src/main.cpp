@@ -51,7 +51,8 @@ std::string selectRomFromFolder(const std::string &folderPath) {
 }
 
 int main(int argc, char *argv[]) {
-    std::string romPath = (argc > 1) ? std::string(argv[1]) : selectRomFromFolder("../src/roms");
+    std::string defaultFolder = fs::exists("roms") ? "roms" : "../src/roms";
+    std::string romPath = (argc > 1) ? std::string(argv[1]) : selectRomFromFolder(defaultFolder);
 
 #ifdef _WIN32
     FreeConsole();
