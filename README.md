@@ -57,46 +57,6 @@ cmake --build build --config Release
 ./CHIP-8 path/to/rom.ch8
 ```
 
-## Instruction Set (35 Opcodes)
-
-| Opcode | Mnemonic | Description |
-| :--- | :--- | :--- |
-| `00E0` | `CLS` | Clear the display. |
-| `00EE` | `RET` | Return from a subroutine. |
-| `0NNN` | `SYS addr` | Jump to a machine code routine at `NNN` (ignored by modern interpreters). |
-| `1NNN` | `JP addr` | Jump to address `NNN`. |
-| `2NNN` | `CALL addr` | Call subroutine at `NNN`. |
-| `3XNN` | `SE Vx, byte` | Skip next instruction if `Vx == NN`. |
-| `4XNN` | `SNE Vx, byte` | Skip next instruction if `Vx != NN`. |
-| `5XY0` | `SE Vx, Vy` | Skip next instruction if `Vx == Vy`. |
-| `6XNN` | `LD Vx, byte` | Set `Vx = NN`. |
-| `7XNN` | `ADD Vx, byte` | Set `Vx = Vx + NN`. |
-| `8XY0` | `LD Vx, Vy` | Set `Vx = Vy`. |
-| `8XY1` | `OR Vx, Vy` | Set `Vx = Vx OR Vy`. |
-| `8XY2` | `AND Vx, Vy` | Set `Vx = Vx AND Vy`. |
-| `8XY3` | `XOR Vx, Vy` | Set `Vx = Vx XOR Vy`. |
-| `8XY4` | `ADD Vx, Vy` | Set `Vx = Vx + Vy`, set `VF = carry`. |
-| `8XY5` | `SUB Vx, Vy` | Set `Vx = Vx - Vy`, set `VF = NOT borrow`. |
-| `8XY6` | `SHR Vx` | Set `Vx = Vx SHR 1`, store LSB in `VF`. |
-| `8XY7` | `SUBN Vx, Vy` | Set `Vx = Vy - Vx`, set `VF = NOT borrow`. |
-| `8XYE` | `SHL Vx` | Set `Vx = Vx SHL 1`, store MSB in `VF`. |
-| `9XY0` | `SNE Vx, Vy` | Skip next instruction if `Vx != Vy`. |
-| `ANNN` | `LD I, addr` | Set `I = NNN`. |
-| `BNNN` | `JP V0, addr` | Jump to location `NNN + V0`. |
-| `CXNN` | `RND Vx, byte` | Set `Vx = random byte AND NN`. |
-| `DXYN` | `DRW Vx, Vy, n` | Display `N`-byte sprite at `(Vx, Vy)` from memory `I`, set `VF = collision`. |
-| `EX9E` | `SKP Vx` | Skip next instruction if key with value `Vx` is pressed. |
-| `EXA1` | `SKNP Vx` | Skip next instruction if key with value `Vx` is not pressed. |
-| `FX07` | `LD Vx, DT` | Set `Vx = delay timer value`. |
-| `FX0A` | `LD Vx, K` | Wait for a key press, store key value in `Vx`. |
-| `FX15` | `LD DT, Vx` | Set delay timer = `Vx`. |
-| `FX18` | `LD ST, Vx` | Set sound timer = `Vx`. |
-| `FX1E` | `ADD I, Vx` | Set `I = I + Vx`. |
-| `FX29` | `LD F, Vx` | Set `I` = location of sprite for digit `Vx`. |
-| `FX33` | `LD B, Vx` | Store BCD representation of `Vx` in memory `I`, `I+1`, and `I+2`. |
-| `FX55` | `LD [I], Vx` | Store registers `V0` through `Vx` in memory starting at `I`. |
-| `FX65` | `LD Vx, [I]` | Read registers `V0` through `Vx` from memory starting at `I`. |
-
 ## Documentation
 
 * [Cowgod's Chip-8 Technical Reference v1.0](http://devernay.free.fr/hacks/chip8/C8TECH10.HTM#0.0)
